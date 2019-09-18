@@ -13,7 +13,7 @@ try {
 - 所以应该尽可能的交给底层平台去处理 exception. 这样代码既美观，error 也能有统一的处理。而且也能让 app 及时在出错的地方停下来。
 
 **常见的错误:**
-- 没有正确抛出 exception，导致 exception 丢失。除非有意为之（下面会提到有意为之的例子）。
+- 没有正确抛出 exception，导致 exception 丢失。（除非你知道自己在干什么，下面有腻子）。
 ```javascript
 try {
 // some logic
@@ -34,7 +34,6 @@ try {
 try {
 // some logic
 } catch(ex) {
-  console.log(ex);
   throw ex;
 }
 ```
@@ -65,7 +64,7 @@ function loadUser(id) {
 - 尽可能不要让 catch 到的 exception 表述的信息更加模糊，应该是更加精准。**除非你知道自己在做什么。**
 - 尽可能不要做无意义的 try catch, catch it and just throw it. **除非你知道自己要做什么。**
 - 尽可能少写 try catch. （确保你知道底层已经处理了，如果没有，是时候写点更底层的代码了）
-- 尽可能让 catch 中的逻辑简单。如下面的例子，catch 中又又复杂的操作，容易 throw exception. (有没有更好的腻子？)
+- 尽可能让 catch 中的逻辑简单。如下面的例子，catch 中有复杂的操作，容易 throw exception. (有没有更好的腻子？)
 ```javascript
 function loadUser(id, email) {
   try {
@@ -121,6 +120,7 @@ function loadUser(id) {
 }
 ```
 
+```javascript
 try {
   users.forEach(async (user) => {
     await userModel.save(user);
@@ -128,3 +128,4 @@ try {
 } catch(ex) {
   // catch 不到
 }
+```
