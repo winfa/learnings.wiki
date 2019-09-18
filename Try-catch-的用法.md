@@ -7,4 +7,4 @@ try {
   throw exception;
 }
 ```
-### 1. catch 后是否需要 throw exception？
+### 1. Catch 后是否需要 throw exception？
