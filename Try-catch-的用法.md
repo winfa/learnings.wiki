@@ -10,7 +10,7 @@ try {
 **不是。应该尽可能少。原因如下：**
 - Try catch 会破坏代码的流畅。打断逻辑流，不美观。
 - 系统级一般对 exception 有统一的处理。比如打 log, 错误率统计等等。一旦 catch 了 log 又没有正确抛出的话，就没有统一的处理。
-- 所以应该尽可能的交给底层平台去处理 exception. 这样代码既美观，error 也能有统一的处理。
+- 所以应该尽可能的交给底层平台去处理 exception. 这样代码既美观，error 也能有统一的处理。而且也能让 app 及时在出错的地方停下来。
 
 **常见的错误:**
 - 没有正确抛出 exception，导致 exception 丢失。除非有意为之（下面会提到有意为之的例子）。
@@ -38,7 +38,7 @@ try {
   throw ex;
 }
 ```
-2. 什么时候需要写 try catch? (假设系统级已经有比较完善的 exception 处理。)
+### 什么时候需要写 try catch? (假设系统级已经有比较完善的 exception 处理。)
 - 需要忽略出现的 exception。
 ```javascript
 function isJsonString(str) {
@@ -52,28 +52,79 @@ function isJsonString(str) {
 ```
 - 需要细化 exception 或者 customize exception. (千万不要粗化 exception, 如上面 new Error 的例子)
 ```javascript
-function loadUserInfo(userId) {
+function loadUser(id) {
   try {
-    userModel.get(userId);
+    await userModel.get(id);
   } catch(ex) {
     throw new UnauthorizedError(`${}`); // （不太贴切，有没有更好的腻子）
   }
 }
 ```
-3. 如何正确处理 catch 到的 exception?
-- 上面都提到了，再总结一次。
-- 尽可能 throw 出 catch 到的 exception. 除非你知道自己在做什么。
-- 尽可能不要让 catch 到的 exception 表述的信息更加模糊，应该是更加精准。除非你知道自己在做什么。
-- 尽可能不要做无意义的 try catch, catch it and just throw it. 除非你知道自己要做什么。
+### 如何正确处理 catch 到的 exception? （上面多数都提到了，再总结一次）
+- 尽可能 throw 出 catch 到的 exception. **除非你知道自己在做什么。**
+- 尽可能不要让 catch 到的 exception 表述的信息更加模糊，应该是更加精准。**除非你知道自己在做什么。**
+- 尽可能不要做无意义的 try catch, catch it and just throw it. **除非你知道自己要做什么。**
 - 尽可能少写 try catch. （确保你知道底层已经处理了，如果没有，是时候写点更底层的代码了）
 - 尽可能让 catch 中的逻辑简单。如下面的例子，catch 中又又复杂的操作，容易 throw exception. (有没有更好的腻子？)
 ```javascript
-function loadUser(userId, userEmail) {
+function loadUser(id, email) {
   try {
-    userModel.getById(userId);
+    await userModel.getById(id);
   } catch(ex) {
-    userModel.getByEmail(userEmail);
+    await userModel.getByEmail(email);
   }
 }
 ```
-4. JS 中有那哪些常见的坑？
+### 什么时候应该 throw exception?
+**勇敢的 throw exception, 谨慎的 catch exception.**
+在方法设计中，应该尽可能用 throw 替代状态返回值。
+```javascript
+// return true is saved return false if not saved
+function saveUser(user) {
+  // save user to database
+}
+```
+True 和 False 是无法预见所有情况的，如果 return false, 我们无法知道到底出了什么错。
+Catch exception not saved. No exception saved. 这样你也可以只关心正确的逻辑，如果没有 save 成功自动跳出。
+
+### JS 中有那哪些常见的坑？
+最大的问题，JS 是异步的。
+* Promisify callback. 
+callback 函数的第一个参数必须是 error, 如果 error 不为空，代表有 error. 如果没写，会抛 exception.
+```javascript
+function saveUser(user, function(user) {
+  console.log('user has been saved.');
+}) {
+  // Logic to save the user to database.
+}
+
+cost saveUserPromise = Promise.promisify(saveUser);
+```
+* 永远无法 catch 到异步的 error.
+```javascript
+try {
+  setTimeout(()=> {
+    throw new Error('Can you catch me?');
+  }, 1000);
+} catch(ex) { 
+// catch 不到 
+}
+```
+
+```javascript
+function loadUser(id) {
+  try {
+    userModel.get(id);
+  } catch(ex) { 
+    // catch 不到
+  }
+}
+```
+
+try {
+  users.forEach(async (user) => {
+    await userModel.save(user);
+  });
+} catch(ex) {
+  // catch 不到
+}
