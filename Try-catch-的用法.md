@@ -1,10 +1,79 @@
-## 典型的用法
 ```
 try {
-  callService();
+  // do some logic here.
 } catch(ex) {
   handleException();
   throw exception;
 }
 ```
-### 1. Catch 后是否需要 throw exception？
+### Try Catch 是否越多越好?
+**不是。应该尽可能少。原因如下：**
+- Try catch 会破坏代码的流畅。打断逻辑流，不美观。
+- 系统级一般对 exception 有统一的处理。比如打 log, 错误率统计等等。一旦 catch 了 log 又没有正确抛出的话，就没有统一的处理。
+- 所以应该尽可能的交给底层平台去处理 exception. 这样代码既美观，error 也能有统一的处理。
+
+**常见的错误:**
+- 没有正确抛出 exception，导致 exception 丢失。除非有意为之（下面会提到有意为之的例子）。
+```javascript
+try {
+// some logic
+} catch(ex) {
+  console.log(ex);
+}
+```
+- 抛出 exception, 但是修改 exception 导致信息丢失。
+```javascript
+try {
+// some logic
+} catch(ex) {
+  throw new Error('There is some error occurs!');
+}
+```
+- 无意义的 catch
+```javascript
+try {
+// some logic
+} catch(ex) {
+  console.log(ex);
+  throw ex;
+}
+```
+2. 什么时候需要写 try catch? (假设系统级已经有比较完善的 exception 处理。)
+- 需要忽略出现的 exception。
+```javascript
+function isJsonString(str) {
+  try {
+    JSON.parse(str);
+    return true;
+  } catch() { 
+    return false;
+  }
+}
+```
+- 需要细化 exception 或者 customize exception. (千万不要粗化 exception, 如上面 new Error 的例子)
+```javascript
+function loadUserInfo(userId) {
+  try {
+    userModel.get(userId);
+  } catch(ex) {
+    throw new UnauthorizedError(`${}`); // （不太贴切，有没有更好的腻子）
+  }
+}
+```
+3. 如何正确处理 catch 到的 exception?
+- 上面都提到了，再总结一次。
+- 尽可能 throw 出 catch 到的 exception. 除非你知道自己在做什么。
+- 尽可能不要让 catch 到的 exception 表述的信息更加模糊，应该是更加精准。除非你知道自己在做什么。
+- 尽可能不要做无意义的 try catch, catch it and just throw it. 除非你知道自己要做什么。
+- 尽可能少写 try catch. （确保你知道底层已经处理了，如果没有，是时候写点更底层的代码了）
+- 尽可能让 catch 中的逻辑简单。如下面的例子，catch 中又又复杂的操作，容易 throw exception. (有没有更好的腻子？)
+```javascript
+function loadUser(userId, userEmail) {
+  try {
+    userModel.getById(userId);
+  } catch(ex) {
+    userModel.getByEmail(userEmail);
+  }
+}
+```
+4. JS 中有那哪些常见的坑？
