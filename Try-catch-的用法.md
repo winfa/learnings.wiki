@@ -89,17 +89,6 @@ Catch exception not saved. No exception saved. 这样你也可以只关心正确
 
 ### JS 中有那哪些常见的坑？
 最大的问题，JS 是异步的。
-* Promisify callback. 
-callback 函数的第一个参数必须是 error, 如果 error 不为空，代表有 error. 如果没写，会抛 exception.
-```javascript
-function saveUser(user, function(user) {
-  console.log('user has been saved.');
-}) {
-  // Logic to save the user to database.
-}
-
-cost saveUserPromise = Promise.promisify(saveUser);
-```
 * 永远无法 catch 到异步的 error.
 ```javascript
 try {
