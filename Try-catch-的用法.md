@@ -60,12 +60,12 @@ function loadUser(id) {
 }
 ```
 ### 如何正确处理 catch 到的 exception? （上面多数都提到了，再总结一次）
-- 保证 exception 在底层已经处理。（确保你知道底层已经处理了，如果没有，是时候写点更底层的代码了）
-- 不要吃掉 exception. **除非你知道自己在做什么。**
+- 保证 exception 在底层已经处理。（如果没有，是时候写点更底层的代码了）
+- 永远不要吃掉 exception. **除非你知道自己在做什么。**
 - 尽可能不要让 catch 到的 exception 表述的信息更加模糊，应该是更加精准。**除非你知道自己在做什么。**
 - 尽可能不要做无意义的 try catch, catch it and just throw it. **除非你知道自己要做什么。**
 - 尽可能少写 try catch.
-- 尽可能让 catch 中的逻辑简单。如下面的例子，catch 中有复杂的操作，容易 throw exception. (有没有更好的腻子？)
+- 尽可能让 catch 中的逻辑简单。如下面的例子，catch 中有复杂的操作，容易 throw exception. (不要把 try catch 当 if else 用)
 ```javascript
 function loadUser(id, email) {
   try {
