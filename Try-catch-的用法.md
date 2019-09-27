@@ -94,7 +94,7 @@ Catch exception not saved. No exception saved. 这样你也可以只关心正确
 try {
   setTimeout(()=> {
     throw new Error('Can you catch me?');
-  }, 1000);
+  }, 0);
 } catch(ex) { 
 // catch 不到 
 }
